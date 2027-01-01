@@ -1,6 +1,6 @@
 [project]
 name = "brkraw-tmpl"
-version = "0.1.0.dev0"
+version = "0.1.0rc1"
 description = "Register, check and share templates and atlases for brkraw"
 readme = "README.md"
 requires-python = ">=3.9"

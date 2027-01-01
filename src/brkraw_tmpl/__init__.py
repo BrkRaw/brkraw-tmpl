@@ -18,7 +18,7 @@ from .library import (
 )
 from .package import export_template, import_template
 
-__version__ = "0.1.0.dev0"
+__version__ = "0.1.0rc1"
 
 __all__ = [
     "Atlas",
