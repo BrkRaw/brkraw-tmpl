@@ -307,8 +307,10 @@ def link_entry():
     return info
 
 
+# zipfile on Windows turns the backslash of an entry into "/", so a\b is a name in a folder there.
 @pytest.mark.parametrize("entry, match", [
-    ("/abs", "absolute path"), ("../up", r"holds '\.\.'"), ("a\\b", "backslash"),
+    ("/abs", "absolute path"), ("../up", r"holds '\.\.'"),
+    ("a\\b", "no folders" if sys.platform == "win32" else "backslash"),
     ("C:x", "drive letter"), ("folder/file", "no folders"), (link_entry(), "link"),
     (RECORD, "twice"), (P + "TEMPLATE.YAML", "twice"),
     ("extra.txt", "outside"), ("tpl-T2/anat/extra.txt", "outside"), (P + "extra.txt", "not listed"),
@@ -497,6 +499,8 @@ def test_import_over_a_damaged_version(exported, library, change, match):
 UNKNOWN = "~nosuchuser_x/there"
 
 
+# Python on Windows makes ~name a folder beside the own home folder and never fails.
+@pytest.mark.skipif(sys.platform == "win32", reason="Windows never says that ~name has no home folder")
 @pytest.mark.parametrize("command", [
     ["export", "T1", "--output", UNKNOWN, "--library", "SOURCE"],
     ["export", "T1", "--library", UNKNOWN],
