@@ -26,6 +26,25 @@ def pytest_sessionfinish(session, exitstatus):
         Path(path).write_text(str(finished))
 
 
+def pytest_terminal_summary(terminalreporter):
+    """On GitHub, name every failed test in error annotations, which are public unlike the log."""
+    failed = terminalreporter.stats.get("failed", []) + terminalreporter.stats.get("error", [])
+    if os.environ.get("GITHUB_ACTIONS") != "true" or not failed:
+        return
+    entries = []
+    for report in failed:
+        crash = getattr(report.longrepr, "reprcrash", None)
+        lines = str(crash.message if crash else report.longrepr).strip().splitlines() or [""]
+        # The first line has the assert message. Without a crash line it may be a path: left out.
+        error = lines[-1] if not crash or len(lines) == 1 else f"{lines[0][:98]} ... {lines[-1]}"
+        entries.append(f"{report.nodeid}: {error[:200]}")
+    size = -(-len(entries) // 10)  # GitHub shows at most 10 annotations of a step
+    for start in range(0, len(entries), size):
+        text = "\n".join(entries[start:start + size])
+        text = text.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
+        terminalreporter.write_line(f"::error ::{text}")
+
+
 def write_image(path, data, voxel=1.0, affine=None):
     """A NIfTI file centered on the world origin, with sform and qform set."""
     if affine is None:
