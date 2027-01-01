@@ -1,0 +1,55 @@
+[project]
+name = "brkraw-tmpl"
+version = "0.1.0.dev0"
+description = "Register, check and share templates and atlases for brkraw"
+readme = "README.md"
+requires-python = ">=3.9"
+license = {text = "MIT"}
+authors = [
+    {name = "BrkRaw contributors"},
+]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: MIT License",
+    "Natural Language :: English",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering :: Medical Science Apps.",
+]
+dependencies = [
+    "brkraw>=0.6.2,<0.7",
+    "numpy",
+    "nibabel",
+    "PyYAML",
+]
+
+[project.urls]
+Homepage = "https://brkraw.github.io"
+Repository = "https://github.com/BrkRaw/brkraw-tmpl"
+
+[project.entry-points."brkraw.cli"]
+tmpl = "brkraw_tmpl.cli:register"
+
+[project.entry-points."brkraw.viewer.hook"]
+templates = "brkraw_tmpl.window:TemplateHook"
+
+[project.optional-dependencies]
+viewer = ["brkraw-viewer>=0.6.0,<0.7"]
+
+[dependency-groups]
+dev = [
+    "pytest",
+    "tomli; python_version < '3.11'",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/brkraw_tmpl"]
